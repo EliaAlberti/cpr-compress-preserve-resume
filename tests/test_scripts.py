@@ -110,6 +110,27 @@ class RoutingTests(unittest.TestCase):
         self.assertEqual(paths["logs_dir"], root / "desk")
         self.assertEqual(paths["mirrors"], [root / "mirror"])
 
+    def test_route_expands_project_placeholder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            proj = root / "work" / "my-app"
+            (proj / ".git").mkdir(parents=True)
+            (proj / "src").mkdir()
+            cfg = root / "cpr.json"
+            cfg.write_text(json.dumps({"routes": [{
+                "when_cwd_startswith": str(root / "work"),
+                "logs_dir": str(root / "vault" / "{project}" / "logs"),
+                "mirror_to": str(root / "backup" / "{project}"),
+            }]}), encoding="utf-8")
+            old = cc.CONFIG_PATH
+            cc.CONFIG_PATH = cfg
+            try:
+                paths = cc.resolve_paths(proj / "src")
+            finally:
+                cc.CONFIG_PATH = old
+        self.assertEqual(paths["logs_dir"], root / "vault" / "my-app" / "logs")
+        self.assertEqual(paths["mirrors"], [root / "backup" / "my-app"])
+
 
 class HookTests(unittest.TestCase):
     def run_hook(self, script: str, payload: dict, cwd: str):

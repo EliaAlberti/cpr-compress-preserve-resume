@@ -29,7 +29,7 @@
 - Modelled savings per session restart: 51% low, 66% median, 74% high. Analytical model, not telemetry. Method and inputs: docs/token-savings-analysis.md.
 - The raw log is measured, not modelled: across 42 real sessions the archive a script now writes for free was a median ~4,300 output tokens.
 - Log filenames are `YYYY-MM-DD-HH_MM-topic.md`; v1 day-first names still load.
-- Optional `~/.claude/cpr.json` routes logs to other folders and mirrors them.
+- Optional `~/.claude/cpr.json` routes logs to other folders and mirrors them; `{project}` in a route path expands to the project folder name.
 - The transcript format Claude Code writes is documented as internal; the parser is defensive and the curated summary never depends on it.
 - Tests: `python3 -m unittest discover -s tests`. Manifest: `claude plugin validate .`.
 

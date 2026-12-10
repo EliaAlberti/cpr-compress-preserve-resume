@@ -56,6 +56,11 @@ def find_project_root(start: Path) -> Path:
     return start
 
 
+def expand_route_path(value: object, project_root: Path) -> Path:
+    """Expand ~ and the {project} placeholder in a route path."""
+    return Path(str(value).replace("{project}", project_root.name)).expanduser()
+
+
 def resolve_paths(cwd: str | os.PathLike | None = None) -> dict:
     """Return project_root, logs_dir and mirrors for the given working directory.
 
@@ -73,6 +78,9 @@ def resolve_paths(cwd: str | os.PathLike | None = None) -> dict:
 
     The longest matching prefix wins. Without a match, logs go to
     {project_root}/CC-Session-Logs and nothing is mirrored.
+
+    "{project}" in logs_dir or mirror_to expands to the project root's folder
+    name, so one route can give every project its own folder.
     """
     cwd_path = Path(cwd or os.getcwd()).expanduser().resolve()
     project_root = find_project_root(cwd_path)
@@ -92,11 +100,11 @@ def resolve_paths(cwd: str | os.PathLike | None = None) -> dict:
     if best is not None:
         route = best[1]
         if route.get("logs_dir"):
-            logs_dir = Path(str(route["logs_dir"])).expanduser()
+            logs_dir = expand_route_path(route["logs_dir"], project_root)
         raw_mirrors = route.get("mirror_to") or []
         if isinstance(raw_mirrors, str):
             raw_mirrors = [raw_mirrors]
-        mirrors = [Path(str(m)).expanduser() for m in raw_mirrors if str(m).strip()]
+        mirrors = [expand_route_path(m, project_root) for m in raw_mirrors if str(m).strip()]
 
     return {"project_root": project_root, "logs_dir": logs_dir, "mirrors": mirrors, "cwd": cwd_path}
 

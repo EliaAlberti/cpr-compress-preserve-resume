@@ -385,6 +385,19 @@ To route logs elsewhere for some projects, or mirror them to a second folder, cr
 
 The longest matching prefix wins. Every skill and hook honours it. Set `CPR_CONFIG` to use a different config file.
 
+`{project}` in `logs_dir` or `mirror_to` expands to the project root's folder name, so one route can give every project its own folder, for example in an Obsidian vault:
+
+```json
+{
+  "routes": [
+    {
+      "when_cwd_startswith": "/Users/me/code",
+      "logs_dir": "/Users/me/vault/Claude Code/{project}/Session Logs"
+    }
+  ]
+}
+```
+
 </details>
 
 <details>
